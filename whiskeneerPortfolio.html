@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whiskeneer — Alexander Moldovan</title>
+<meta name="description" content="Game developer and Electronic Engineer. Building the Altar Elements universe from scratch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0a10;
+    --bg2:       #111118;
+    --bg3:       #1c1c28;
+    --purple:    #c88dff;
+    --purple2:   #d8b4fe;
+    --orange:    #ffba82;
+    --orange2:   #fed7aa;
+    --dim:       #9090b0;
+    --mid:       #c0c0d8;
+    --light:     #e8e4ff;
+    --white:     #ffffff;
+    --mono:      'Share Tech Mono', monospace;
+    --sans:      'Outfit', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0.5;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── alex ── */
+  .alex {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 0 2rem;
+    position: relative;
+  }
+
+  .alex-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .label {
+    font-family: var(--mono);
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--orange);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.1s;
+  }
+
+  .alex-name {
+    font-family: var(--mono);
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: normal;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.25s;
+  }
+
+  .alex-name .cursor {
+    display: inline-block;
+    width: 3px;
+    height: 0.85em;
+    background: var(--orange);
+    margin-left: 4px;
+    vertical-align: middle;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  .alex-alias {
+    font-family: var(--mono);
+    font-size: clamp(0.95rem, 3vw, 2rem);
+    color: var(--purple2);
+    margin-top: 0.2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.4s;
+  }
+
+  .alex-tagline {
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    color: var(--mid);
+    margin-top: 1.2rem;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.55s;
+  }
+
+  .alex-tagline strong {
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, var(--orange), var(--purple), transparent);
+    margin: 3rem 0 2.5rem;
+    opacity: 0;
+    animation: fadeIn 0.8s ease forwards;
+    animation-delay: 0.7s;
+  }
+
+  /* ── LINKS GRID ── */
+  .links-label {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.8s;
+  }
+
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.9s;
+  }
+
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--bg2);
+    border: 1px solid #2a2a3a;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--white);
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .link-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--orange);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+    transform-origin: bottom;
+  }
+
+  .link-card:hover {
+    border-color: var(--purple);
+    background: var(--bg3);
+    transform: translateY(-1px);
+  }
+
+  .link-card:hover::before {
+    transform: scaleY(1);
+  }
+
+  .link-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .link-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+
+  .link-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.01em;
+  }
+
+  .link-sub {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--mid);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── GAMES SECTION ── */
+  .section {
+    padding: 3rem 0;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+    animation-delay: 1.1s;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    color: var(--mid);
+    text-transform: uppercase;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: #2a2a3a;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .game-card {
+    background: var(--bg2);
+    border: 1px solid #2a2a3a;
+    border-radius: 4px;
+    padding: 1.4rem 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+  }
+
+  .game-card:hover {
+    border-color: var(--purple);
+    background: var(--bg3);
+    transform: translateY(-2px);
+  }
+
+  .game-tag {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--orange);
+    text-transform: uppercase;
+  }
+
+  .game-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.3;
+  }
+
+  .game-desc {
+    font-size: 0.84rem;
+    color: var(--mid);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .game-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+  }
+
+  .tech-pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--purple2);
+    background: var(--bg);
+    border: 1px solid #3a2a55;
+    border-radius: 2px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .game-cta {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--orange);
+    margin-top: 0.4rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2.5rem 0 3rem;
+    border-top: 1px solid var(--bg3);
+    opacity: 0;
+    animation: fadeIn 0.8s ease forwards;
+    animation-delay: 1.3s;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-mono {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-email {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+
+  .footer-email:hover { color: var(--accent2); }
+
+  /* ── AMBIENT GLOW ── */
+  .glow {
+    position: fixed;
+    top: -20vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60vw;
+    height: 40vh;
+    background: radial-gradient(ellipse, rgba(155,93,229,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 500px) {
+    .links-grid { grid-template-columns: 1fr 1fr; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<div class="container">
+
+  <!-- alex -->
+  <section class="alex">
+    <div class="alex-grid">
+      <span class="label">// portfolio</span>
+      <h1 class="alex-name">Alexander Moldovan<span class="cursor"></span></h1>
+      <p class="alex-alias">@whiskeneer</p>
+      <p class="alex-tagline">
+        <strong>Game Developer</strong> &amp; Electronic Engineer.<br>
+        Building the Altar Elements universe from scratch —
+        engine, physics, art, and music.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="links-label">// find me</p>
+    <nav class="links-grid">
+      <a class="link-card" href="https://whiskeneer.itch.io/" target="_blank" rel="noopener">
+        <span class="link-icon">🎮</span>
+        <span class="link-text">
+          <span class="link-title">itch.io</span>
+          <span class="link-sub">whiskeneer.itch.io</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://github.com/whiskeneer" target="_blank" rel="noopener">
+        <span class="link-icon">⌨</span>
+        <span class="link-text">
+          <span class="link-title">GitHub</span>
+          <span class="link-sub">github.com/whiskeneer</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://www.youtube.com/@Whiskeneer" target="_blank" rel="noopener">
+        <span class="link-icon">♪</span>
+        <span class="link-text">
+          <span class="link-title">YouTube</span>
+          <span class="link-sub">Altar Elements OST</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://www.linkedin.com/in/alexander-moldovan/" target="_blank" rel="noopener">
+        <span class="link-icon">◈</span>
+        <span class="link-text">
+          <span class="link-title">LinkedIn</span>
+          <span class="link-sub">alexander-moldovan</span>
+        </span>
+      </a>
+    </nav>
+  </section>
+
+  <!-- GAMES -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-title">// projects</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="games-grid">
+      <a class="game-card" href="https://whiskeneer.itch.io/altar-elements-zero" target="_blank" rel="noopener">
+        <span class="game-tag">2D · Pixel Art · In development</span>
+        <span class="game-title">Altar Elements Zero</span>
+        <span class="game-desc">
+          A precision platformer that teaches through level geometry, not tutorials.
+          Engine, physics, level editor, and soundtrack — all built from scratch.
+        </span>
+        <div class="game-tech">
+          <span class="tech-pill">C#</span>
+          <span class="tech-pill">FNA</span>
+          <span class="tech-pill">Custom physics</span>
+          <span class="tech-pill">Fixed-point math</span>
+          <span class="tech-pill">Open source</span>
+        </div>
+        <span class="game-cta">▸ Play free demo on itch.io</span>
+      </a>
+      <a class="game-card" href="https://whiskeneer.itch.io/altar-elements-oras-birthday-demo" target="_blank" rel="noopener">
+        <span class="game-tag">3D · Low Poly · Prototype</span>
+        <span class="game-title">Altar Elements: Ora's Birthday</span>
+        <span class="game-desc">
+          A 3D platformer prototype set in the same universe. N64/PS1 aesthetic —
+          low poly geometry, pixel art textures, dithering fog, vertex jitter.
+        </span>
+        <div class="game-tech">
+          <span class="tech-pill">Unity</span>
+          <span class="tech-pill">WebGL</span>
+          <span class="tech-pill">Low poly</span>
+          <span class="tech-pill">Plays in browser</span>
+        </div>
+        <span class="game-cta">▸ Play free in your browser</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<div class="container">
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-mono">Buenos Aires, Argentina &nbsp;·&nbsp; open to remote</span>
+      <a class="footer-email" href="mailto:amoldovan@itba.edu.ar">amoldovan@itba.edu.ar</a>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
